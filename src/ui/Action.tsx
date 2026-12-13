@@ -32,7 +32,7 @@ export function Action({
         style,
       ]}
     >
-      <Text style={[styles.label, secondary && { color: colors.accent }]}>
+      <Text style={[styles.label, secondary && { color: colors.accentStrong }]}>
         {label}
       </Text>
       <Icon
@@ -49,6 +49,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     backgroundColor: colors.accentStrong,
     paddingHorizontal: 20,
+    paddingVertical: 12,
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",

@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import Svg, { Line, Rect } from "react-native-svg";
 import Animated, {
   Extrapolation,
@@ -20,6 +20,8 @@ export function MileageChart({
   progress: SharedValue<number>;
 }) {
   const total = history.reduce((sum, item) => sum + item.kilometers, 0);
+  const { fontScale } = useWindowDimensions();
+  const largeText = fontScale > 1.3;
   const max = Math.max(...history.map((item) => item.kilometers), 1);
   const slot = 300 / Math.max(history.length, 1);
   return (
@@ -29,12 +31,21 @@ export function MileageChart({
       accessibilityLabel={`Przebieg w ostatnich ${history.length} miesiącach: ${formatNumber(total)} kilometrów. ${history.map((entry) => `${entry.month}: ${formatNumber(entry.kilometers)} kilometrów`).join(". ")}`}
     >
       <View style={styles.header}>
-        <Text style={styles.label}>TWOJE OSTATNIE TRASY</Text>
+        <Text style={styles.label}>Przebieg miesięczny · km</Text>
         <Text style={styles.period}>{history.length} mies.</Text>
       </View>
       <Text style={styles.total}>
         {formatNumber(total)} <Text style={styles.unit}>km razem</Text>
       </Text>
+      {!largeText && (
+        <View style={styles.values}>
+          {history.map((entry, index) => (
+            <Text key={`${index}-${entry.month}`} style={styles.value}>
+              {formatNumber(entry.kilometers)}
+            </Text>
+          ))}
+        </View>
+      )}
       <Svg viewBox="0 0 300 92" width="100%" height={88} accessible={false}>
         <Line x1="0" y1="85" x2="300" y2="85" stroke={colors.line} />
         {history.map((entry, index) => {
@@ -52,16 +63,25 @@ export function MileageChart({
           );
         })}
       </Svg>
-      <View style={styles.months}>
+      <View style={largeText ? styles.details : styles.months}>
         {history.map((entry, index) => (
           <Text
             key={`${index}-${entry.month}`}
-            style={[styles.month, { width: `${100 / history.length}%` }]}
+            style={
+              largeText
+                ? styles.detail
+                : [styles.month, { width: `${100 / history.length}%` }]
+            }
           >
-            {entry.month}
+            {largeText
+              ? `${entry.month}: ${formatNumber(entry.kilometers)} km`
+              : entry.month}
           </Text>
         ))}
       </View>
+      {!history.length && (
+        <Text style={styles.detail}>Brak historii przebiegu.</Text>
+      )}
     </View>
   );
 }
@@ -103,7 +123,7 @@ function MileageBar({
 }
 const styles = StyleSheet.create({
   container: {
-    padding: 18,
+    padding: 16,
     backgroundColor: colors.surface,
     borderRadius: 20,
     borderWidth: 1,
@@ -113,16 +133,17 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+    flexWrap: "wrap",
+    gap: 8,
   },
   label: {
     fontFamily: fonts.bold,
-    fontSize: 9,
-    letterSpacing: 1.2,
+    fontSize: 14,
     color: colors.muted,
   },
   period: {
     fontFamily: fonts.medium,
-    fontSize: 10,
+    fontSize: 12,
     color: colors.muted,
     fontVariant: ["tabular-nums"],
   },
@@ -136,15 +157,31 @@ const styles = StyleSheet.create({
   },
   unit: {
     fontFamily: fonts.medium,
-    fontSize: 11,
+    fontSize: 14,
     letterSpacing: 0,
     color: colors.muted,
   },
   months: { flexDirection: "row" },
+  values: { flexDirection: "row", marginTop: 16, marginBottom: 4 },
+  value: {
+    flex: 1,
+    textAlign: "center",
+    fontFamily: fonts.semibold,
+    fontSize: 12,
+    color: colors.ink,
+    fontVariant: ["tabular-nums"],
+  },
+  details: { marginTop: 12, gap: 8 },
+  detail: {
+    fontFamily: fonts.medium,
+    fontSize: 14,
+    color: colors.ink,
+    fontVariant: ["tabular-nums"],
+  },
   month: {
     textAlign: "center",
     fontFamily: fonts.medium,
-    fontSize: 10,
+    fontSize: 12,
     color: colors.muted,
   },
 });

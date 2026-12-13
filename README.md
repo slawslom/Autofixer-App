@@ -20,12 +20,14 @@ W terminalu Expo naciśnij `a`, aby otworzyć Androida. Jeżeli emulator nie ł�
 3. Oznacz czynność jako zrobioną. Następna czynność zajmuje miejsce priorytetu, licznik maleje, a wykonanie można cofnąć na liście.
 4. Wróć do Astry. Każde auto zachowuje osobny stan w bieżącej sesji.
 5. Otwórz „Moment dla auta”: porada, lokalna ilustracja PNG i wykres SVG. Zamknij za nagłówek gestem w dół, krzyżykiem, tłem lub systemowym Wstecz.
-6. Otwórz ponownie: porada nie powtórzy się dwa razy z rzędu.
+6. Otwórz ponownie: porada nie powtórzy się dwa razy z rzędu. Wykres pokazuje wartości miesięczne, a przy dużym tekście również czytelną listę danych.
 7. Wykonaj wszystkie czynności, aby zobaczyć „Wszystko ogarnięte”.
 
 ## Dopracowanie interakcji
 
-Kolory nawiązują do [strony Autofixer](https://pl.autofixer.com/): pomarańcz `#EA580C` i grafit `#1B2431`. Przyciski z białym tekstem mają ciemniejszy pomarańcz dla czytelności. Status jest widoczny nad autem, a główny termin ma mocniejszą hierarchię. Liczby korzystają z `tabular-nums`, pola dotyku mają minimum 48 punktów, a układ uwzględnia SafeArea.
+Kolory nawiązują do [strony Autofixer](https://pl.autofixer.com/): pomarańcz `#EA580C` i grafit `#1B2431`. Nagłówek korzysta z oficjalnego poziomego logo sklepu, dołączonego lokalnie. Przyciski z białym tekstem mają ciemniejszy pomarańcz dla czytelności. Status jest widoczny nad autem, a główny termin ma mocniejszą hierarchię. Liczby korzystają z `tabular-nums`, pola dotyku mają minimum 48 punktów, a układ uwzględnia SafeArea.
+
+Pozostałe czynności i wykonane pozycje mają osobne sekcje z licznikami; niewykonana czynność ma pusty checkbox. Tekst pomocniczy ma większy rozmiar i mocniejszy kontrast. Na małym ekranie (wysokość poniżej 760 punktów) lub przy skali tekstu powyżej 130% wejście „Moment dla auta” znajduje się po liście w przewijanej treści. Na większym ekranie jest dostępne w zwartym pasku u dołu. Układ przy dużym tekście przechodzi do kolumn, bez ograniczania systemowego powiększenia.
 
 Karuzela pokazuje sąsiednie auto już podczas przeciągania. Zmiana danych i haptyka następują po zakończeniu przyciągania do wybranej karty. Nieudany gest lub przeciągnięcie za koniec nie zmienia wyboru.
 
@@ -57,4 +59,4 @@ npx tsc --noEmit
 npx expo export --platform android
 ```
 
-Autorskie ilustracje można odtworzyć skryptem `scripts/create-illustrations.ps1` w Windows PowerShell z System.Drawing. Gotowe PNG są dołączone; uruchamianie skryptu nie jest potrzebne do korzystania z aplikacji.
+Aktualne ilustracje Astry i Golfa są lokalnymi PNG wygenerowanymi przez imagegen; źródła i prompty opisuje `assets/README.md`. Skrypt `scripts/create-illustrations.ps1` odtwarza wcześniejsze, ogólne sylwetki (`car-blue.png` i `car-sand.png`), zachowane jako materiały źródłowe. Gotowe zasoby są dołączone; uruchamianie skryptu nie jest potrzebne do korzystania z aplikacji.

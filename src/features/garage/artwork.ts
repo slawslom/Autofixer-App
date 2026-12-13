@@ -1,4 +1,4 @@
 export const carImages = {
-  blue: require("../../../assets/car-blue.png"),
-  sand: require("../../../assets/car-sand.png"),
+  blue: require("../../../assets/car-astra.png"),
+  sand: require("../../../assets/car-golf.png"),
 };

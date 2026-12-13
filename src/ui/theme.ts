@@ -2,7 +2,7 @@ export const colors = {
   background: "#F7F6F3",
   surface: "#FFFFFF",
   ink: "#1B2431",
-  muted: "#747A80",
+  muted: "#59636E",
   line: "#E8E8E2",
   accent: "#EA580C",
   accentStrong: "#C2410C",
@@ -12,7 +12,11 @@ export const colors = {
   green: "#327A5D",
   greenLight: "#EAF3EC",
   graphite: "#1B2431",
-  chartMuted: "#F3CCB7",
+  chartMuted: "#9B6B50",
+  control: "#7A8792",
+  vehicleBlue: "#E9EDF1",
+  vehicleSand: "#EDE7DD",
+  onVehicle: "#475867",
 };
 export const fonts = {
   regular: "Manrope_400Regular",

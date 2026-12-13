@@ -1,4 +1,10 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import Animated, {
   FadeIn,
   LinearTransition,
@@ -19,6 +25,7 @@ export function PriorityCard({
   onComplete: (id: string) => void;
 }) {
   const timing = task && getTaskTiming(task, vehicle.mileage);
+  const { fontScale } = useWindowDimensions();
   return (
     <Animated.View
       key={`${vehicle.id}-${task?.id ?? "done"}`}
@@ -44,7 +51,7 @@ export function PriorityCard({
           </Text>
         </View>
       </View>
-      <View style={styles.priorityBody}>
+      <View style={[styles.priorityBody, fontScale > 1.3 && styles.stacked]}>
         <View
           style={[
             styles.priorityIcon,
@@ -57,7 +64,7 @@ export function PriorityCard({
             color={task ? colors.accent : colors.green}
           />
         </View>
-        <View style={styles.flex}>
+        <View style={[styles.flex, fontScale > 1.3 && styles.fullWidth]}>
           <Text style={styles.title}>
             {task?.title ?? "Wszystko ogarnięte"}
           </Text>
@@ -100,10 +107,11 @@ export function TaskRow({
   onToggle: () => void;
 }) {
   const timing = getTaskTiming(task, vehicle.mileage);
+  const { fontScale } = useWindowDimensions();
   return (
     <Animated.View
       layout={LinearTransition.duration(200).reduceMotion(ReduceMotion.System)}
-      style={styles.row}
+      style={[styles.row, fontScale > 1.3 && styles.stacked]}
     >
       <View
         style={[
@@ -117,7 +125,7 @@ export function TaskRow({
           color={completed ? colors.green : "#687480"}
         />
       </View>
-      <View style={styles.flex}>
+      <View style={[styles.flex, fontScale > 1.3 && styles.fullWidth]}>
         <Text style={[styles.rowTitle, completed && styles.doneTitle]}>
           {task.title}
         </Text>
@@ -134,8 +142,11 @@ export function TaskRow({
         {completed ? (
           <Text style={styles.undo}>Cofnij</Text>
         ) : (
-          <View style={styles.checkbox}>
-            <Icon name="check" size={14} color="#8993A2" />
+          <View style={styles.pendingAction}>
+            <View style={styles.checkbox} />
+            {fontScale > 1.3 && (
+              <Text style={styles.actionLabel}>Oznacz jako zrobione</Text>
+            )}
           </View>
         )}
       </Pressable>
@@ -145,7 +156,7 @@ export function TaskRow({
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   priority: {
-    padding: 20,
+    padding: 16,
     borderRadius: 22,
     borderWidth: 1,
     borderColor: "#EDC7AF",
@@ -163,9 +174,9 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     fontFamily: fonts.bold,
-    fontSize: 10,
+    fontSize: 12,
     letterSpacing: 1.5,
-    color: "#7B8085",
+    color: colors.muted,
   },
   tag: {
     flexDirection: "row",
@@ -176,7 +187,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.amberLight,
     borderRadius: 7,
   },
-  tagText: { color: colors.amber, fontFamily: fonts.bold, fontSize: 11 },
+  tagText: { color: colors.amber, fontFamily: fonts.bold, fontSize: 12 },
   tagDot: {
     width: 4,
     height: 4,
@@ -187,7 +198,7 @@ const styles = StyleSheet.create({
   priorityBody: {
     flexDirection: "row",
     alignItems: "center",
-    marginTop: 17,
+    marginTop: 12,
     gap: 12,
   },
   priorityIcon: {
@@ -198,6 +209,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
+  stacked: { flexDirection: "column", alignItems: "stretch" },
+  fullWidth: { flex: 0, width: "100%" },
   title: {
     fontFamily: fonts.extra,
     fontSize: 19,
@@ -214,24 +227,24 @@ const styles = StyleSheet.create({
   },
   description: {
     fontFamily: fonts.regular,
-    fontSize: 12,
-    lineHeight: 19,
-    color: "#6A7179",
+    fontSize: 15,
+    lineHeight: 23,
+    color: colors.muted,
     marginTop: 14,
   },
   doneSubtitle: {
     fontFamily: fonts.medium,
-    fontSize: 12,
-    lineHeight: 19,
+    fontSize: 15,
+    lineHeight: 23,
     letterSpacing: 0,
     color: colors.muted,
   },
-  part: { marginTop: 9, marginBottom: 17 },
+  part: { marginTop: 8, marginBottom: 12 },
   partText: {
-    color: "#78818D",
+    color: colors.muted,
     fontFamily: fonts.medium,
-    fontSize: 10,
-    lineHeight: 16,
+    fontSize: 14,
+    lineHeight: 21,
   },
   row: {
     paddingVertical: 14,
@@ -249,11 +262,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  rowTitle: { fontFamily: fonts.bold, fontSize: 13, color: colors.ink },
-  doneTitle: { color: "#7B8580", textDecorationLine: "line-through" },
+  rowTitle: { fontFamily: fonts.bold, fontSize: 15, color: colors.ink },
+  doneTitle: { color: colors.muted, textDecorationLine: "line-through" },
   rowSubtitle: {
     fontFamily: fonts.medium,
-    fontSize: 11,
+    fontSize: 14,
     color: colors.muted,
     marginTop: 5,
     fontVariant: ["tabular-nums"],
@@ -263,15 +276,23 @@ const styles = StyleSheet.create({
     minWidth: 48,
     alignItems: "center",
     justifyContent: "center",
+    padding: 8,
   },
   checkbox: {
     width: 25,
     height: 25,
     borderWidth: 1,
-    borderColor: "#C8CED4",
+    borderColor: colors.control,
     borderRadius: 9,
     alignItems: "center",
     justifyContent: "center",
   },
-  undo: { fontSize: 11, fontFamily: fonts.bold, color: colors.accent },
+  pendingAction: { flexDirection: "row", alignItems: "center", gap: 12 },
+  actionLabel: {
+    flexShrink: 1,
+    fontFamily: fonts.bold,
+    fontSize: 14,
+    color: colors.ink,
+  },
+  undo: { fontSize: 14, fontFamily: fonts.bold, color: colors.accentStrong },
 });

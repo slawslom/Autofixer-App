@@ -1,4 +1,10 @@
-import { Image, StyleSheet, Text, View } from "react-native";
+import {
+  Image,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { type Vehicle, formatNumber } from "./model";
 import { carImages } from "./artwork";
 import { colors, fonts } from "../../ui/theme";
@@ -12,41 +18,34 @@ export function VehiclePoster({
   index: number;
   count: number;
 }) {
+  const { height, fontScale } = useWindowDimensions();
+  const largeText = fontScale > 1.3;
   return (
     <View
       style={[styles.card, vehicle.artwork === "sand" && styles.sand]}
       accessible
-      accessibilityLabel={`${vehicle.name}, ${vehicle.edition}, przebieg ${formatNumber(vehicle.mileage)} kilometrów`}
+      accessibilityLabel={`${vehicle.name}, ${vehicle.edition}, ${vehicle.plate}, przebieg ${formatNumber(vehicle.mileage)} kilometrów`}
     >
-      <View style={styles.top}>
-        <View style={styles.nameBlock}>
-          <Text style={styles.nickname}>{vehicle.nickname.toUpperCase()}</Text>
+      <View style={[styles.top, largeText && styles.stacked]}>
+        <View style={[styles.nameBlock, largeText && styles.fullWidth]}>
           <Text style={styles.name}>{vehicle.name}</Text>
           <Text style={styles.edition}>{vehicle.edition}</Text>
         </View>
-        <View style={styles.plate}>
-          <View style={styles.plateBand} />
-          <Text style={styles.plateText}>{vehicle.plate}</Text>
-        </View>
+        <Text style={styles.plate}>{vehicle.plate}</Text>
       </View>
-      <Text style={styles.watermark}>
-        {vehicle.name.split(" ").slice(-1)[0]?.toUpperCase()}
-      </Text>
       <Image
         source={vehicle.artwork === "sand" ? carImages.sand : carImages.blue}
-        style={styles.car}
+        style={[styles.car, { height: height < 760 ? 80 : 112 }]}
         resizeMode="contain"
         accessible={false}
       />
       <View style={styles.footer}>
-        <View style={styles.mileageDot} />
         <Text style={styles.mileage}>
           {formatNumber(vehicle.mileage)}{" "}
           <Text style={styles.unit}>km przebiegu</Text>
         </Text>
         <Text style={styles.number}>
-          {String(index + 1).padStart(2, "0")} /{" "}
-          {String(count).padStart(2, "0")}
+          {index + 1} / {count}
         </Text>
       </View>
     </View>
@@ -55,99 +54,64 @@ export function VehiclePoster({
 const styles = StyleSheet.create({
   card: {
     flex: 1,
-    backgroundColor: "#E9EDF1",
-    borderRadius: 24,
+    backgroundColor: colors.vehicleBlue,
+    borderRadius: 20,
     overflow: "hidden",
-    minHeight: 239,
+    paddingVertical: 12,
   },
-  sand: { backgroundColor: "#EDE7DD" },
+  sand: { backgroundColor: colors.vehicleSand },
   top: {
-    padding: 21,
-    paddingBottom: 0,
+    paddingHorizontal: 16,
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "flex-start",
     gap: 8,
-    zIndex: 1,
   },
+  stacked: { flexDirection: "column" },
   nameBlock: { flex: 1 },
-  nickname: {
-    fontFamily: fonts.bold,
-    fontSize: 9,
-    letterSpacing: 1.8,
-    color: "#667382",
-    marginBottom: 4,
-  },
+  fullWidth: { flex: 0, width: "100%" },
   name: {
     fontFamily: fonts.extra,
     color: colors.ink,
-    fontSize: 23,
-    letterSpacing: -1,
+    fontSize: 20,
+    letterSpacing: -0.5,
   },
   edition: {
     fontFamily: fonts.medium,
-    fontSize: 11,
-    color: "#67717E",
-    marginTop: 3,
+    fontSize: 13,
+    color: colors.onVehicle,
+    marginTop: 2,
     fontVariant: ["tabular-nums"],
   },
   plate: {
     flexShrink: 0,
-    flexDirection: "row",
-    backgroundColor: "#FFFFFFC9",
-    borderRadius: 5,
-    alignItems: "center",
-    overflow: "hidden",
-    marginTop: 2,
-  },
-  plateBand: { width: 5, backgroundColor: "#3458B8", alignSelf: "stretch" },
-  plateText: {
     fontFamily: fonts.bold,
-    fontSize: 9,
-    color: "#505C68",
-    paddingHorizontal: 7,
-    paddingVertical: 5,
-    letterSpacing: 0.5,
+    fontSize: 12,
+    color: colors.onVehicle,
+    paddingTop: 4,
     fontVariant: ["tabular-nums"],
   },
-  watermark: {
-    position: "absolute",
-    top: 84,
-    left: 16,
-    right: 0,
-    fontFamily: fonts.extra,
-    fontSize: 78,
-    letterSpacing: -5,
-    color: "#FFFFFF70",
-    textAlign: "center",
-  },
-  car: { height: 139, width: "103%", marginTop: -4, marginLeft: "-1.5%" },
+  car: { width: "100%", marginVertical: 4 },
   footer: {
-    paddingHorizontal: 22,
-    paddingBottom: 18,
+    paddingHorizontal: 16,
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
-    gap: 6,
-  },
-  mileageDot: {
-    width: 5,
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: "#637489",
+    justifyContent: "space-between",
+    columnGap: 12,
+    rowGap: 4,
   },
   mileage: {
-    fontSize: 12,
+    flexShrink: 1,
+    fontSize: 14,
     fontFamily: fonts.bold,
-    color: "#3E4F61",
+    color: colors.ink,
     fontVariant: ["tabular-nums"],
   },
-  unit: { fontFamily: fonts.medium, color: "#74808E", fontSize: 10 },
+  unit: { fontFamily: fonts.medium, color: colors.onVehicle, fontSize: 13 },
   number: {
-    marginLeft: "auto",
-    fontSize: 10,
+    fontSize: 12,
     fontFamily: fonts.semibold,
-    letterSpacing: 1,
-    color: "#718093",
+    color: colors.onVehicle,
     fontVariant: ["tabular-nums"],
   },
 });

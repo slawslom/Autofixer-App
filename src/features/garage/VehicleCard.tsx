@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, {
   cancelAnimation,
@@ -24,6 +30,7 @@ export function VehicleCard({
   onSelect: (index: number) => void;
 }) {
   const [width, setWidth] = useState(0);
+  const { fontScale } = useWindowDimensions();
   const stride = width + CARD_GAP;
   const count = vehicles.length;
   const position = useSharedValue(0);
@@ -125,7 +132,9 @@ export function VehicleCard({
           )}
         </View>
       </GestureDetector>
-      <View style={styles.selector}>
+      <View
+        style={[styles.selector, fontScale > 1.3 && styles.selectorStacked]}
+      >
         <View style={styles.dots}>
           {vehicles.map((vehicle, index) => (
             <Pressable
@@ -134,7 +143,10 @@ export function VehicleCard({
               accessibilityLabel={`Wybierz ${vehicle.name}`}
               accessibilityState={{ selected: selectedIndex === index }}
               onPress={() => snapTo(index)}
-              style={styles.dotTouch}
+              style={({ pressed }) => [
+                styles.dotTouch,
+                pressed && { opacity: 0.5 },
+              ]}
             >
               <View
                 style={[
@@ -145,33 +157,44 @@ export function VehicleCard({
             </Pressable>
           ))}
         </View>
-        <Text style={styles.hint}>Przesuń, żeby zmienić auto ↔</Text>
+        <Text style={[styles.hint, fontScale > 1.3 && styles.hintStacked]}>
+          Zmień auto: przesuń lub dotknij kropki
+        </Text>
       </View>
     </View>
   );
 }
 const styles = StyleSheet.create({
-  viewport: { minHeight: 239, overflow: "hidden", borderRadius: 24 },
+  viewport: { overflow: "hidden", borderRadius: 20 },
   track: { flexDirection: "row", gap: CARD_GAP },
   selector: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    flexWrap: "wrap",
+    marginBottom: 8,
   },
-  dots: { flexDirection: "row" },
+  dots: { flexDirection: "row", gap: 8 },
+  selectorStacked: { flexDirection: "column", alignItems: "flex-start" },
+  hintStacked: { flex: 0, textAlign: "left", paddingBottom: 8 },
   dotTouch: {
     minWidth: 48,
     minHeight: 48,
     justifyContent: "center",
     alignItems: "center",
   },
-  dot: { width: 6, height: 6, borderRadius: 4, backgroundColor: "#CED1D5" },
+  dot: {
+    width: 6,
+    height: 6,
+    borderRadius: 4,
+    backgroundColor: colors.control,
+  },
   dotActive: { backgroundColor: colors.accent, width: 20 },
   hint: {
     flex: 1,
     textAlign: "right",
     fontFamily: fonts.medium,
-    fontSize: 10,
+    fontSize: 12,
     color: colors.muted,
   },
 });

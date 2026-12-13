@@ -95,12 +95,12 @@ export function MomentDrawer({
                     Moment dla auta
                   </Text>
                   <Text style={styles.subtitle}>
-                    {vehicle.name} · Chwila dla Was.
+                    {vehicle.name}
                   </Text>
                 </View>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel="Zamknij drawer"
+                  accessibilityLabel="Zamknij Moment dla auta"
                   onPress={() => close()}
                   style={({ pressed }) => [
                     styles.close,
@@ -143,16 +143,13 @@ export function MomentDrawer({
             >
               <View style={styles.sun} />
               <View style={styles.road} />
-              <Text style={styles.artLabel}>
-                MNIEJ ZMARTWIEŃ. WIĘCEJ DROGI.
-              </Text>
               <Image
                 source={
                   vehicle.artwork === "sand" ? carImages.sand : carImages.blue
                 }
                 style={styles.car}
                 resizeMode="contain"
-                accessibilityLabel="Ilustracja samochodu na spokojnej trasie"
+                accessibilityLabel={`Ilustracja ${vehicle.name} na spokojnej trasie`}
               />
               <View style={styles.roadDash} />
             </DrawerReveal>
@@ -208,14 +205,14 @@ const styles = StyleSheet.create({
     width: "100%",
     alignSelf: "center",
   },
-  draggable: { paddingTop: 10, paddingHorizontal: 24, paddingBottom: 20 },
+  draggable: { paddingTop: 10, paddingHorizontal: 20, paddingBottom: 16 },
   handle: {
     width: 36,
     height: 4,
     borderRadius: 2,
     backgroundColor: "#CDD0D0",
     alignSelf: "center",
-    marginBottom: 22,
+    marginBottom: 12,
   },
   header: {
     flexDirection: "row",
@@ -232,7 +229,7 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontFamily: fonts.medium,
-    fontSize: 11,
+    fontSize: 14,
     color: colors.muted,
     marginTop: 5,
   },
@@ -245,14 +242,15 @@ const styles = StyleSheet.create({
     backgroundColor: "#EAEAE5",
     borderRadius: 24,
   },
-  content: { paddingHorizontal: 24, gap: 16, paddingBottom: 12 },
+  content: { paddingHorizontal: 20, gap: 20, paddingBottom: 20 },
   tip: { paddingTop: 5 },
-  tipEyebrow: { flexDirection: "row", alignItems: "center", gap: 7 },
+  tipEyebrow: { flexDirection: "row", alignItems: "center", gap: 8 },
   eyebrow: {
     fontFamily: fonts.bold,
-    fontSize: 9,
+    fontSize: 12,
     color: colors.accentStrong,
     letterSpacing: 1.4,
+    flexShrink: 1,
   },
   tipTitle: {
     fontFamily: fonts.extra,
@@ -263,9 +261,9 @@ const styles = StyleSheet.create({
   },
   tipBody: {
     fontFamily: fonts.regular,
-    color: "#6A7179",
-    fontSize: 12,
-    lineHeight: 21,
+    color: colors.muted,
+    fontSize: 16,
+    lineHeight: 25,
     marginTop: 9,
   },
   illustration: {
@@ -292,15 +290,6 @@ const styles = StyleSheet.create({
     height: 40,
     backgroundColor: "#D5DDCB",
   },
-  artLabel: {
-    position: "absolute",
-    top: 15,
-    left: 18,
-    fontFamily: fonts.bold,
-    fontSize: 7,
-    letterSpacing: 1.3,
-    color: "#75806C",
-  },
   car: { width: "89%", alignSelf: "center", height: 118, marginTop: 12 },
   roadDash: {
     position: "absolute",
@@ -313,8 +302,8 @@ const styles = StyleSheet.create({
   footer: {
     textAlign: "center",
     fontFamily: fonts.medium,
-    fontSize: 10,
-    color: "#8D938E",
+    fontSize: 14,
+    color: colors.muted,
     paddingTop: 2,
   },
 });
