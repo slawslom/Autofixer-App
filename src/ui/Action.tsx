@@ -32,13 +32,13 @@ export function Action({
         style,
       ]}
     >
-      <Text style={[styles.label, secondary && { color: colors.blue }]}>
+      <Text style={[styles.label, secondary && { color: colors.accent }]}>
         {label}
       </Text>
       <Icon
         name={icon}
         size={19}
-        color={secondary ? colors.blue : colors.surface}
+        color={secondary ? colors.accentStrong : colors.surface}
       />
     </Pressable>
   );
@@ -47,14 +47,20 @@ const styles = StyleSheet.create({
   button: {
     minHeight: 50,
     borderRadius: 16,
-    backgroundColor: colors.blue,
+    backgroundColor: colors.accentStrong,
     paddingHorizontal: 20,
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
     gap: 10,
   },
-  secondary: { backgroundColor: colors.blueLight },
-  label: { fontFamily: fonts.bold, fontSize: 14, color: colors.surface },
+  secondary: { backgroundColor: colors.accentLight },
+  label: {
+    flexShrink: 1,
+    textAlign: "center",
+    fontFamily: fonts.bold,
+    fontSize: 14,
+    color: colors.surface,
+  },
   pressed: { opacity: 0.78, transform: [{ scale: 0.98 }] },
 });

@@ -23,6 +23,16 @@ W terminalu Expo naciśnij `a`, aby otworzyć Androida. Jeżeli emulator nie ł�
 6. Otwórz ponownie: porada nie powtórzy się dwa razy z rzędu.
 7. Wykonaj wszystkie czynności, aby zobaczyć „Wszystko ogarnięte”.
 
+## Dopracowanie interakcji
+
+Kolory nawiązują do [strony Autofixer](https://pl.autofixer.com/): pomarańcz `#EA580C` i grafit `#1B2431`. Przyciski z białym tekstem mają ciemniejszy pomarańcz dla czytelności. Status jest widoczny nad autem, a główny termin ma mocniejszą hierarchię. Liczby korzystają z `tabular-nums`, pola dotyku mają minimum 48 punktów, a układ uwzględnia SafeArea.
+
+Karuzela pokazuje sąsiednie auto już podczas przeciągania. Zmiana danych i haptyka następują po zakończeniu przyciągania do wybranej karty. Nieudany gest lub przeciągnięcie za koniec nie zmienia wyboru.
+
+Drawer i wykres mają wspólny postęp animacji wejścia. Słupki rosną od podstawy, a cofnięcie gestu nie restartuje ich ani treści. Próg gestu jest liczony od ruchu palca, również przy przejęciu panelu w trakcie otwierania. Jeden impuls na próg; brak dodatkowego impulsu przy zamknięciu tego samego gestu, także gdy zostanie przerwany przez Wstecz.
+
+Na emulatorze sprawdzono szybkie wielokrotne otwieranie/zamykanie, krótki gest, przekroczenie progu z cofnięciem palca, Wstecz podczas przeciągania oraz wybór i krańce karuzeli. Tymczasowe zliczanie wywołań haptyki potwierdziło brak dublowania; logowanie zostało usunięte z gotowej wersji.
+
 Haptyka korzysta z expo-haptics. Fizyczne odczucie wymaga prawdziwego urządzenia; emulator wystarcza do prezentacji gestów i animacji.
 
 ## Dane i zakres

@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { garage, getPendingTasks } from "./model";
 import { feedback } from "../../ui/feedback";
 
 export function useGarage() {
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const selectedRef = useRef(0);
+  const completedRef = useRef<Record<string, string[]>>({});
   const [completedByVehicle, setCompletedByVehicle] = useState<
     Record<string, string[]>
   >({});
@@ -17,22 +19,22 @@ export function useGarage() {
   const pending = getPendingTasks(vehicle, completed);
 
   function selectVehicle(index: number) {
-    if (index === selectedIndex || !garage.vehicles[index]) return;
+    if (index === selectedRef.current || !garage.vehicles[index]) return;
+    selectedRef.current = index;
     setSelectedIndex(index);
     feedback("selection");
   }
 
   function toggleTask(taskId: string) {
-    const wasCompleted = completed.includes(taskId);
-    setCompletedByVehicle((current) => {
-      const previous = current[vehicleId] ?? [];
-      return {
-        ...current,
-        [vehicleId]: previous.includes(taskId)
-          ? previous.filter((id) => id !== taskId)
-          : [...previous, taskId],
-      };
-    });
+    const previous = completedRef.current[vehicleId] ?? [];
+    const wasCompleted = previous.includes(taskId);
+    completedRef.current = {
+      ...completedRef.current,
+      [vehicleId]: wasCompleted
+        ? previous.filter((id) => id !== taskId)
+        : [...previous, taskId],
+    };
+    setCompletedByVehicle(completedRef.current);
     feedback(wasCompleted ? "selection" : "success");
   }
 

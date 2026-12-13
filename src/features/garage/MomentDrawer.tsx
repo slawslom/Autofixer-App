@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import type { ReactNode } from "react";
 import {
   Image,
   Modal,
@@ -8,30 +8,26 @@ import {
   Text,
   useWindowDimensions,
   View,
+  type StyleProp,
+  type ViewStyle,
 } from "react-native";
 import {
   GestureDetector,
   GestureHandlerRootView,
-  usePanGesture,
 } from "react-native-gesture-handler";
 import Animated, {
   Extrapolation,
-  FadeInDown,
   interpolate,
-  ReduceMotion,
   useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-  withTiming,
+  type SharedValue,
 } from "react-native-reanimated";
-import { scheduleOnRN } from "react-native-worklets";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Tip, Vehicle } from "./model";
-import { carImages } from "./VehicleCard";
+import { carImages } from "./artwork";
 import { MileageChart } from "./MileageChart";
-import { feedback } from "../../ui/feedback";
+import { useMomentMotion } from "./useMomentMotion";
 import { Icon } from "../../ui/Icon";
-import { colors, fonts, spring } from "../../ui/theme";
+import { colors, fonts } from "../../ui/theme";
 
 export function MomentDrawer({
   vehicle,
@@ -44,75 +40,34 @@ export function MomentDrawer({
 }) {
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const sheetHeight = Math.min(height * 0.9, 760);
-  const translation = useSharedValue(height);
-  const closing = useSharedValue(false);
-  const sheetStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translation.get() }],
-  }));
-  const backdropStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(
-      translation.get(),
-      [0, sheetHeight],
-      [1, 0],
-      Extrapolation.CLAMP,
-    ),
-  }));
-
-  const close = useCallback(() => {
-    if (closing.get()) return;
-    closing.set(true);
-    feedback("close");
-    translation.set(
-      withTiming(
-        height,
-        { duration: 240, reduceMotion: ReduceMotion.System },
-        (finished) => {
-          if (finished) scheduleOnRN(onDismiss);
-        },
-      ),
-    );
-  }, [closing, height, onDismiss, translation]);
-
-  const pan = usePanGesture({
-    activeOffsetY: [-12, 12],
-    failOffsetX: [-25, 25],
-    maxPointers: 1,
-    onUpdate: (event) => {
-      "worklet";
-      if (!closing.get()) translation.set(Math.max(-12, event.translationY));
-    },
-    onDeactivate: (event) => {
-      "worklet";
-      if (closing.get()) return;
-      if (
-        !event.canceled &&
-        (event.translationY > 100 || event.velocityY > 850)
-      )
-        scheduleOnRN(close);
-      else translation.set(withSpring(0, spring));
-    },
-  });
-  const enter = (delay: number) =>
-    FadeInDown.duration(260).delay(delay).reduceMotion(ReduceMotion.System);
+  const sheetHeight = Math.min(height * 0.9, height - insets.top - 12, 760);
+  const {
+    close,
+    closeFromSystem,
+    show,
+    pan,
+    sheetStyle,
+    backdropStyle,
+    contentProgress,
+  } = useMomentMotion(height, sheetHeight, onDismiss);
 
   return (
     <Modal
       transparent
       animationType="none"
       visible
-      onRequestClose={close}
+      onRequestClose={closeFromSystem}
       statusBarTranslucent
       navigationBarTranslucent
       hardwareAccelerated
-      onShow={() => {
-        translation.set(
-          withSpring(0, { ...spring, reduceMotion: ReduceMotion.System }),
-        );
-        feedback("open");
-      }}
+      onShow={show}
     >
-      <GestureHandlerRootView style={styles.overlay}>
+      <GestureHandlerRootView
+        style={[
+          styles.overlay,
+          { paddingLeft: insets.left, paddingRight: insets.right },
+        ]}
+      >
         <Animated.View
           style={[StyleSheet.absoluteFill, styles.backdrop, backdropStyle]}
         >
@@ -120,7 +75,7 @@ export function MomentDrawer({
             accessibilityRole="button"
             accessibilityLabel="Zamknij Moment dla auta"
             style={StyleSheet.absoluteFill}
-            onPress={close}
+            onPress={() => close()}
           />
         </Animated.View>
         <Animated.View
@@ -146,7 +101,7 @@ export function MomentDrawer({
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel="Zamknij drawer"
-                  onPress={close}
+                  onPress={() => close()}
                   style={({ pressed }) => [
                     styles.close,
                     pressed && { opacity: 0.5 },
@@ -162,9 +117,13 @@ export function MomentDrawer({
             contentContainerStyle={styles.content}
             bounces={false}
           >
-            <Animated.View entering={enter(80)} style={styles.tip}>
+            <DrawerReveal
+              progress={contentProgress}
+              stage={0}
+              style={styles.tip}
+            >
               <View style={styles.tipEyebrow}>
-                <Icon name="spark" size={15} color={colors.blue} />
+                <Icon name="spark" size={15} color={colors.accent} />
                 <Text style={styles.eyebrow}>
                   {tip?.eyebrow ?? "CHWILA DLA CIEBIE"}
                 </Text>
@@ -176,8 +135,12 @@ export function MomentDrawer({
                 {tip?.body ??
                   "Dobry moment na krótką przerwę przed kolejną trasą."}
               </Text>
-            </Animated.View>
-            <Animated.View entering={enter(130)} style={styles.illustration}>
+            </DrawerReveal>
+            <DrawerReveal
+              progress={contentProgress}
+              stage={1}
+              style={styles.illustration}
+            >
               <View style={styles.sun} />
               <View style={styles.road} />
               <Text style={styles.artLabel}>
@@ -192,20 +155,46 @@ export function MomentDrawer({
                 accessibilityLabel="Ilustracja samochodu na spokojnej trasie"
               />
               <View style={styles.roadDash} />
-            </Animated.View>
-            <Animated.View entering={enter(180)}>
-              <MileageChart history={vehicle.history} />
-            </Animated.View>
-            <Animated.View entering={enter(230)}>
+            </DrawerReveal>
+            <DrawerReveal progress={contentProgress} stage={2}>
+              <MileageChart
+                history={vehicle.history}
+                progress={contentProgress}
+              />
+            </DrawerReveal>
+            <DrawerReveal progress={contentProgress} stage={3}>
               <Text style={styles.footer}>
                 Drobne nawyki. Długie, dobre trasy.
               </Text>
-            </Animated.View>
+            </DrawerReveal>
           </ScrollView>
         </Animated.View>
       </GestureHandlerRootView>
     </Modal>
   );
+}
+
+function DrawerReveal({
+  progress,
+  stage,
+  children,
+  style,
+}: {
+  progress: SharedValue<number>;
+  stage: number;
+  children: ReactNode;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const revealStyle = useAnimatedStyle(() => {
+    const reveal = interpolate(
+      progress.get(),
+      [stage * 0.12, stage * 0.12 + 0.55],
+      [0, 1],
+      Extrapolation.CLAMP,
+    );
+    return { opacity: reveal, transform: [{ translateY: (1 - reveal) * 14 }] };
+  });
+  return <Animated.View style={[style, revealStyle]}>{children}</Animated.View>;
 }
 const styles = StyleSheet.create({
   overlay: { flex: 1, justifyContent: "flex-end" },
@@ -249,12 +238,12 @@ const styles = StyleSheet.create({
   },
   close: {
     flexShrink: 0,
-    width: 44,
-    height: 44,
+    width: 48,
+    height: 48,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: "#EAEAE5",
-    borderRadius: 22,
+    borderRadius: 24,
   },
   content: { paddingHorizontal: 24, gap: 16, paddingBottom: 12 },
   tip: { paddingTop: 5 },
@@ -262,7 +251,7 @@ const styles = StyleSheet.create({
   eyebrow: {
     fontFamily: fonts.bold,
     fontSize: 9,
-    color: colors.blue,
+    color: colors.accentStrong,
     letterSpacing: 1.4,
   },
   tipTitle: {

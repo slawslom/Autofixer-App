@@ -25,7 +25,7 @@ export default function RootLayout() {
     return (
       <View style={styles.loading}>
         <ActivityIndicator
-          color={colors.blue}
+          color={colors.accent}
           accessibilityLabel="Uruchamianie Autofixer"
         />
       </View>

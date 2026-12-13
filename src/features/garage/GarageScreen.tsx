@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeIn, ReduceMotion } from "react-native-reanimated";
 import { useGarage } from "./useGarage";
-import { chooseTip, garage, type Tip } from "./model";
+import { chooseTip, garage, getTaskTiming, type Tip } from "./model";
 import { VehicleCard } from "./VehicleCard";
 import { PriorityCard, TaskRow } from "./TaskCards";
 import { MomentDrawer } from "./MomentDrawer";
@@ -26,6 +26,7 @@ export default function GarageScreen() {
   const drawerOpen = useRef(false);
   const previousTipId = useRef<string | undefined>(undefined);
   const priority = pending[0];
+  const timing = priority && getTaskTiming(priority, vehicle.mileage);
   const otherTasks = [
     ...pending.slice(1),
     ...vehicle.tasks.filter((task) => completed.includes(task.id)),
@@ -45,7 +46,16 @@ export default function GarageScreen() {
   }
 
   return (
-    <View style={[styles.screen, { paddingTop: insets.top }]}>
+    <View
+      style={[
+        styles.screen,
+        {
+          paddingTop: insets.top,
+          paddingLeft: insets.left,
+          paddingRight: insets.right,
+        },
+      ]}
+    >
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scroll}
@@ -56,7 +66,7 @@ export default function GarageScreen() {
               <Icon name="car" size={18} color={colors.surface} />
             </View>
             <Text style={styles.brandName}>
-              autofixer<Text style={{ color: colors.blue }}>.</Text>
+              AutoFixer<Text style={{ color: colors.accent }}>.</Text>
             </Text>
           </View>
           <View style={styles.garageBadge}>
@@ -65,16 +75,25 @@ export default function GarageScreen() {
           </View>
         </View>
         <View style={styles.intro}>
-          <Text accessibilityRole="header" style={styles.heading}>
-            Twoje auto.{"\n"}
-            <Text style={styles.headingSoft}>Pod dobrą opieką.</Text>
+          <Text style={styles.statusEyebrow}>
+            TWOJE AUTO. POD DOBRĄ OPIEKĄ.
+          </Text>
+          <Text
+            accessibilityRole="header"
+            accessibilityLiveRegion="polite"
+            style={styles.heading}
+          >
+            {pending.length === 0
+              ? "Wszystko ogarnięte."
+              : `${pending.length} ${pending.length === 1 ? "rzecz" : "rzeczy"} do ogarnięcia.`}
           </Text>
           <Text style={styles.lead}>
-            Małe rzeczy dziś. Spokojna droga jutro.
+            {priority
+              ? `${priority.title} · ${timing?.label}`
+              : "Dobry moment, żeby po prostu ruszyć w drogę."}
           </Text>
         </View>
         <VehicleCard
-          vehicle={vehicle}
           vehicles={vehicles}
           selectedIndex={selectedIndex}
           onSelect={selectVehicle}
@@ -122,9 +141,7 @@ export default function GarageScreen() {
           </View>
         </Animated.View>
       </ScrollView>
-      <View
-        style={[styles.bottom, { paddingBottom: Math.max(insets.bottom, 12) }]}
-      >
+      <View style={[styles.bottom, { paddingBottom: insets.bottom + 12 }]}>
         <Pressable
           onPress={openMoment}
           accessibilityRole="button"
@@ -135,7 +152,7 @@ export default function GarageScreen() {
           ]}
         >
           <View style={styles.spark}>
-            <Icon name="spark" color="#C7D4FF" size={23} />
+            <Icon name="spark" color="#FFBB8A" size={23} />
           </View>
           <View style={styles.momentText}>
             <Text style={styles.momentTitle}>Moment dla auta</Text>
@@ -167,21 +184,24 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingTop: 15,
+    padding: 14,
+    marginTop: 12,
+    backgroundColor: colors.graphite,
+    borderRadius: 18,
   },
   brand: { flexDirection: "row", gap: 8, alignItems: "center" },
   brandMark: {
     width: 30,
     height: 30,
     borderRadius: 10,
-    backgroundColor: colors.blue,
+    backgroundColor: colors.accent,
     alignItems: "center",
     justifyContent: "center",
   },
   brandName: {
     fontFamily: fonts.extra,
     fontSize: 22,
-    color: colors.ink,
+    color: colors.surface,
     letterSpacing: -1,
   },
   garageBadge: { flexDirection: "row", gap: 5, alignItems: "center" },
@@ -195,22 +215,30 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bold,
     fontSize: 8,
     letterSpacing: 1.3,
-    color: "#717B76",
+    color: "#C2CAD1",
   },
-  intro: { paddingTop: 27, paddingBottom: 22 },
+  intro: { paddingTop: 22, paddingBottom: 20 },
+  statusEyebrow: {
+    fontFamily: fonts.bold,
+    fontSize: 9,
+    letterSpacing: 1.2,
+    color: colors.muted,
+    marginBottom: 7,
+  },
   heading: {
     fontFamily: fonts.extra,
-    fontSize: 32,
+    fontSize: 28,
     color: colors.ink,
-    letterSpacing: -1.5,
-    lineHeight: 39,
+    letterSpacing: -1.1,
+    lineHeight: 36,
+    fontVariant: ["tabular-nums"],
   },
-  headingSoft: { color: "#7A8182" },
   lead: {
     fontFamily: fonts.medium,
     color: colors.muted,
     fontSize: 11,
-    marginTop: 10,
+    marginTop: 8,
+    fontVariant: ["tabular-nums"],
   },
   listHeading: {
     flexDirection: "row",
@@ -231,8 +259,15 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     paddingHorizontal: 9,
     paddingVertical: 4,
+    minWidth: 55,
+    alignItems: "center",
   },
-  countText: { color: "#7C837C", fontFamily: fonts.semibold, fontSize: 9 },
+  countText: {
+    color: "#65705F",
+    fontFamily: fonts.semibold,
+    fontSize: 11,
+    fontVariant: ["tabular-nums"],
+  },
   empty: {
     fontFamily: fonts.regular,
     fontSize: 12,
@@ -264,7 +299,7 @@ const styles = StyleSheet.create({
     alignSelf: "center",
   },
   momentButton: {
-    backgroundColor: colors.navy,
+    backgroundColor: colors.graphite,
     borderRadius: 20,
     paddingHorizontal: 16,
     paddingVertical: 15,

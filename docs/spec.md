@@ -32,14 +32,14 @@ Jeden dopracowany ekran mobilny: auto, najbliższa czynność, pozostałe rzeczy
 - Lokalna data odniesienia w danych demonstracyjnych zapewnia powtarzalność prezentacji. Priorytet: zaległe, zbliżające się, późniejsze; potem kolejność z danych. Terminy mogą wynikać z daty lub przebiegu.
 - Po wykonaniu priorytetu kolejna niewykonana czynność zajmuje jego miejsce. Wykonane pozycje zostają dostępne do cofnięcia. Brak czynności oznacza spokojny pusty stan.
 - Stan rozdzielony według identyfikatora auta i czynności. Widok wyprowadza licznik i priorytet z tego samego stanu.
-- Ciepłe tło #F6F5F1, grafit #172026, kobalt #3458EB, bursztyn #A65B14. Manrope z lokalnie dostarczonych plików fontu, czytelna typografia i duże pola dotyku.
-- Hierarchia: znak marki i liczba aut, krótki nagłówek, karta auta z ilustracją, wskaźnik wyboru, priorytet, lista czynności, wejście do drawera. Treść przewijana, bez atrap zakładek i sklepu.
-- Poziomy gest tylko na karcie auta; filtr kierunku zapobiega konfliktowi z przewijaniem pionowym. Brak zapętlania na krańcach listy, sprężysty powrót nieudanego gestu.
+- Kolory oparte na pl.autofixer.com: pomarańcz #EA580C i grafit #1B2431, ciepłe jasne tło. Przyciski z białym tekstem używają ciemniejszego pomarańczu #C2410C dla czytelności. Manrope z lokalnych plików fontu. Wszystkie liczby dynamiczne mają cyfry tabelaryczne.
+- Hierarchia: znak marki, wyraźny status z liczbą pozostałych czynności, karta auta, wskaźnik wyboru, priorytet z dużym terminem, lista i wejście do drawera. Wszystkie pola dotyku co najmniej 48 × 48 punktów; SafeArea na każdej krawędzi. Treść przewijana, bez atrap zakładek i sklepu.
+- Poziomy gest tylko na karcie auta; obie karty na wspólnym przesuwanym pasie, więc sąsiad jest widoczny podczas przeciągania. Zmiana wybranego auta i haptyka po zakończeniu przyciągania do pozycji. Filtr kierunku zapobiega konfliktowi z przewijaniem pionowym; brak zapętlania, opór na krańcach i powrót nieudanego gestu.
 - Drawer od dołu z przyciemnionym tłem; sprężyna o umiarkowanym odbiciu. Zamknięcie po przekroczeniu dystansu albo prędkości, w przeciwnym razie powrót. Zabezpieczenie wielokrotnego otwierania/zamykania.
 - Zawartość drawera: losowa porada, autorska lokalna ilustracja PNG, słupkowy wykres miesięcznych przyrostów przebiegu w SVG. Rzeczywiste znaczenie danych demonstracyjnych, bez fikcyjnego wskaźnika bezpieczeństwa.
 - Wybór porady z listy pomijającej poprzednią. Obsługa jednego i zera wpisów bez zawieszenia.
-- Reanimated i Gesture Handler do ruchu i gestów. Sekwencja pojawiania się elementów co około 50 ms, animacje treści około 200 ms. Preferencja ograniczonego ruchu respektowana.
-- Haptyka: delikatny wybór przy zmianie auta i cofnięciu, otwarcie/zamknięcie drawera, potwierdzenie wykonania czynności. Na Androidzie natywne efekty expo-haptics. Brak sprzętowej haptyki nie blokuje UI.
+- Reanimated i Gesture Handler do ruchu i gestów. Tłumiona sprężyna bez przekraczania pozycji docelowej. Jedna sekwencja pojawiania się zawartości i wzrost słupków wykresu od podstawy przy każdym otwarciu; cofnięty gest nie restartuje zawartości. Ograniczony ruch respektowany. Osobne fazy otwierania, otwarcia, przeciągania, powrotu po anulowaniu i zamykania; powtarzane kliknięcia i anulowanie gestu nie uruchamiają nakładających się zamknięć.
+- Haptyka: jeden wybór przy faktycznej zmianie auta i cofnięciu, jedno otwarcie drawera, jeden delikatny sygnał po przekroczeniu progu gestu w ramach danego przeciągnięcia. Zamknięcie po tym progu nie dodaje drugiego impulsu; zamknięcie przyciskiem, tłem, Wstecz lub szybkim ruchem bez przekroczenia dystansu ma jeden impuls. Potwierdzenie wykonania czynności. Na Androidzie natywne efekty expo-haptics. Brak sprzętowej haptyki nie blokuje UI.
 - Komponenty prezentacyjne, logika priorytetów i lokalny stan oddzielone; bez dodatkowego frameworka stanu i biblioteki bottom sheet.
 
 ## Testing Decisions

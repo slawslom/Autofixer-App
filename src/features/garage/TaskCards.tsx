@@ -23,7 +23,7 @@ export function PriorityCard({
     <Animated.View
       key={`${vehicle.id}-${task?.id ?? "done"}`}
       entering={FadeIn.duration(220).reduceMotion(ReduceMotion.System)}
-      style={styles.priority}
+      style={[styles.priority, !task && styles.priorityDone]}
     >
       <View style={styles.priorityHeading}>
         <Text style={styles.eyebrow}>
@@ -54,24 +54,25 @@ export function PriorityCard({
           <Icon
             name={task?.icon ?? "check"}
             size={26}
-            color={task ? colors.blue : colors.green}
+            color={task ? colors.accent : colors.green}
           />
         </View>
         <View style={styles.flex}>
           <Text style={styles.title}>
             {task?.title ?? "Wszystko ogarnięte"}
           </Text>
-          <Text style={styles.subtitle}>
+          <Text style={[styles.subtitle, !task && styles.doneSubtitle]}>
             {task
               ? timing?.label
               : "Dobry moment, żeby po prostu ruszyć w drogę."}
           </Text>
         </View>
       </View>
-      <Text style={styles.description}>
-        {task?.description ??
-          "Wszystkie zaplanowane czynności są wykonane. Dobra robota!"}
-      </Text>
+      {!task && (
+        <Text style={styles.description}>
+          Wszystkie zaplanowane czynności są wykonane. Dobra robota!
+        </Text>
+      )}
       {task && (
         <>
           <View style={styles.part}>
@@ -147,18 +148,22 @@ const styles = StyleSheet.create({
     padding: 20,
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: "#E7E6E0",
+    borderColor: "#EDC7AF",
+    borderLeftWidth: 4,
+    borderLeftColor: colors.accent,
     backgroundColor: colors.surface,
   },
+  priorityDone: { borderColor: "#CFE2D5", borderLeftColor: colors.green },
   priorityHeading: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     gap: 8,
+    flexWrap: "wrap",
   },
   eyebrow: {
     fontFamily: fonts.bold,
-    fontSize: 9,
+    fontSize: 10,
     letterSpacing: 1.5,
     color: "#7B8085",
   },
@@ -171,7 +176,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.amberLight,
     borderRadius: 7,
   },
-  tagText: { color: colors.amber, fontFamily: fonts.bold, fontSize: 9 },
+  tagText: { color: colors.amber, fontFamily: fonts.bold, fontSize: 11 },
   tagDot: {
     width: 4,
     height: 4,
@@ -189,7 +194,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 15,
-    backgroundColor: colors.blueLight,
+    backgroundColor: colors.accentLight,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -200,10 +205,12 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   subtitle: {
-    color: colors.muted,
-    fontFamily: fonts.medium,
-    fontSize: 12,
-    marginTop: 3,
+    color: colors.ink,
+    fontFamily: fonts.extra,
+    fontSize: 23,
+    letterSpacing: -0.7,
+    marginTop: 5,
+    fontVariant: ["tabular-nums"],
   },
   description: {
     fontFamily: fonts.regular,
@@ -211,6 +218,13 @@ const styles = StyleSheet.create({
     lineHeight: 19,
     color: "#6A7179",
     marginTop: 14,
+  },
+  doneSubtitle: {
+    fontFamily: fonts.medium,
+    fontSize: 12,
+    lineHeight: 19,
+    letterSpacing: 0,
+    color: colors.muted,
   },
   part: { marginTop: 9, marginBottom: 17 },
   partText: {
@@ -242,6 +256,7 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: colors.muted,
     marginTop: 5,
+    fontVariant: ["tabular-nums"],
   },
   rowAction: {
     minHeight: 48,
@@ -258,5 +273,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  undo: { fontSize: 11, fontFamily: fonts.bold, color: colors.blue },
+  undo: { fontSize: 11, fontFamily: fonts.bold, color: colors.accent },
 });
