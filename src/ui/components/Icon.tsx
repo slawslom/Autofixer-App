@@ -1,22 +1,14 @@
-import Svg, { Circle, Path, Rect } from "react-native-svg";
+import Svg, { Circle, Path } from "react-native-svg";
+import type { IconName } from "../iconNames";
 import { colors } from "../theme";
 
-export type IconName =
-  | "arrow"
-  | "check"
-  | "close"
-  | "spark"
-  | "oil"
-  | "shield"
-  | "air"
-  | "wiper"
-  | "car";
+export type { IconName } from "../iconNames";
 export function Icon({
   name,
   size = 22,
   color = colors.ink,
 }: {
-  name: string;
+  name: IconName;
   size?: number;
   color?: string;
 }) {
@@ -72,9 +64,7 @@ export function Icon({
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      {paths[name as IconName] ?? (
-        <Rect x="5" y="5" width="14" height="14" rx="4" />
-      )}
+      {paths[name]}
     </Svg>
   );
 }

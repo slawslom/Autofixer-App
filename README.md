@@ -60,6 +60,7 @@ src/
     data/                   # Dane demonstracyjne i mapowanie ilustracji
   ui/
     components/             # Wspólne przyciski, ikony i logo
+    iconNames.ts            # Dozwolone nazwy ikon i ich walidacja
     theme.ts                # Kolory, typografia i ustawienia sprężyny
     feedback.ts             # Haptyka
 ```

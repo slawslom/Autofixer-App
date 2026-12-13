@@ -1,6 +1,6 @@
 import { styles } from "./Action.styles";
 import { Pressable, Text, type StyleProp, type ViewStyle } from "react-native";
-import { Icon } from "./Icon";
+import { Icon, type IconName } from "./Icon";
 import { colors } from "../theme";
 
 export function Action({
@@ -13,7 +13,7 @@ export function Action({
   label: string;
   onPress: () => void;
   secondary?: boolean;
-  icon?: string;
+  icon?: IconName;
   style?: StyleProp<ViewStyle>;
 }) {
   return (

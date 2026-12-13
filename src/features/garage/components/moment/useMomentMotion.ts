@@ -27,6 +27,7 @@ export function useMomentMotion(
   const shown = useRef(false);
   const closing = useRef(false);
   const lastThresholdGesture = useRef<number | undefined>(undefined);
+  const interruptionExpiry = useRef<number | undefined>(undefined);
   const phase = useSharedValue<DrawerPhase>("opening");
   const translation = useSharedValue(height);
   const dragStart = useSharedValue(0);
@@ -104,6 +105,32 @@ export function useMomentMotion(
     close(interruptedGestureId.get());
   }
 
+  function expireInterruption(id: number) {
+    if (closing.current) return;
+    if (interruptionExpiry.current !== undefined)
+      cancelAnimationFrame(interruptionExpiry.current);
+    // Let the native Back event following cancellation reach RN, including with
+    // reduced motion, then stop associating future Back presses with this drag.
+    interruptionExpiry.current = requestAnimationFrame(() => {
+      interruptionExpiry.current = undefined;
+      if (interruptedGestureId.get() === id)
+        interruptedGestureId.set(undefined);
+    });
+  }
+
+  function finishReturn(finished?: boolean) {
+    "worklet";
+    if (
+      !finished ||
+      (phase.get() !== "opening" && phase.get() !== "interrupted")
+    )
+      return;
+    phase.set("open");
+    const interruptedId = interruptedGestureId.get();
+    if (interruptedId !== undefined)
+      scheduleOnRN(expireInterruption, interruptedId);
+  }
+
   function show() {
     if (shown.current || closing.current) return;
     shown.current = true;
@@ -164,15 +191,7 @@ export function useMomentMotion(
       } else {
         interruptedGestureId.set(event.canceled ? gestureId.get() : undefined);
         phase.set(event.canceled ? "interrupted" : "opening");
-        translation.set(
-          withSpring(0, spring, (finished) => {
-            if (
-              finished &&
-              (phase.get() === "opening" || phase.get() === "interrupted")
-            )
-              phase.set("open");
-          }),
-        );
+        translation.set(withSpring(0, spring, finishReturn));
       }
     },
     onFinalize: (event) => {
@@ -180,17 +199,15 @@ export function useMomentMotion(
       if (event.canceled && phase.get() === "dragging") {
         interruptedGestureId.set(gestureId.get());
         phase.set("interrupted");
-        translation.set(
-          withSpring(0, spring, (finished) => {
-            if (finished && phase.get() === "interrupted") phase.set("open");
-          }),
-        );
+        translation.set(withSpring(0, spring, finishReturn));
       }
     },
   });
 
   useEffect(
     () => () => {
+      if (interruptionExpiry.current !== undefined)
+        cancelAnimationFrame(interruptionExpiry.current);
       cancelAnimation(translation);
       cancelAnimation(contentProgress);
     },

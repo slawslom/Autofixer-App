@@ -1,4 +1,5 @@
 import raw from "../data/garage.json";
+import { isIconName, type IconName } from "../../../ui/iconNames";
 
 export interface MileageEntry {
   month: string;
@@ -9,7 +10,7 @@ export interface MaintenanceTask {
   title: string;
   description: string;
   part: string;
-  icon: string;
+  icon: IconName;
   dueKm?: number;
   dueDate?: string;
 }
@@ -35,7 +36,21 @@ interface GarageData {
   vehicles: Vehicle[];
   tips: Tip[];
 }
-export const garage: GarageData = raw;
+export const garage: GarageData = {
+  ...raw,
+  vehicles: raw.vehicles.map((vehicle) => ({
+    ...vehicle,
+    tasks: vehicle.tasks.map((task) => {
+      const { icon } = task;
+      if (!isIconName(icon)) {
+        throw new Error(
+          `Nieznana ikona "${icon}" w czynności "${task.id}" auta "${vehicle.id}".`,
+        );
+      }
+      return { ...task, icon };
+    }),
+  })),
+};
 
 export const formatNumber = (value: number) => value.toLocaleString("pl-PL");
 export type Urgency = "overdue" | "soon" | "later";
