@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
-import { garage, getPendingTasks } from "./model";
-import { feedback } from "../../ui/feedback";
+import { garage, getPendingTasks } from "../domain/model";
+import { feedback } from "../../../ui/feedback";
 
 export function useGarage() {
   const [selectedIndex, setSelectedIndex] = useState(0);

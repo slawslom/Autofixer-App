@@ -1,6 +1,6 @@
 # Zasoby wizualne
 
-`autofixer-logo.svg` jest oryginalnym poziomym znakiem pobranym 2026-12-13 z https://pl.autofixer.com/logo/light.svg. `src/ui/BrandLogo.tsx` odwzorowuje ścieżki, kolory i viewBox tego pliku za pomocą react-native-svg; aplikacja nie pobiera logo z sieci.
+`autofixer-logo.svg` jest oryginalnym poziomym znakiem pobranym 2026-12-13 z https://pl.autofixer.com/logo/light.svg. `src/ui/components/BrandLogo.tsx` odwzorowuje ścieżki, kolory i viewBox tego pliku za pomocą react-native-svg; aplikacja nie pobiera logo z sieci.
 
 `car-astra.png` i `car-golf.png` powstały 2026-12-13 przez wbudowane narzędzie imagegen w trybie edycji. Są ilustracjami demonstracyjnymi, nie zdjęciami katalogowymi. Zachowano przezroczystość i dołączono obie ilustracje do aplikacji. Referencje: `car-blue.png` i `car-sand.png`, stworzone wcześniej przez `scripts/create-illustrations.ps1`.
 

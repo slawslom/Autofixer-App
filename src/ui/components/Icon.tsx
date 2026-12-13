@@ -1,5 +1,5 @@
 import Svg, { Circle, Path, Rect } from "react-native-svg";
-import { colors } from "./theme";
+import { colors } from "../theme";
 
 export type IconName =
   | "arrow"

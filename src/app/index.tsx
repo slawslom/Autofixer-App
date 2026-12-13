@@ -1,1 +1,1 @@
-export { default } from "../features/garage/GarageScreen";
+export { default } from "../features/garage/screens/GarageScreen";

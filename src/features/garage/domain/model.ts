@@ -1,4 +1,4 @@
-import raw from "../../data/garage.json";
+import raw from "../data/garage.json";
 
 export interface MileageEntry {
   month: string;

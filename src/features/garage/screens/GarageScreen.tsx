@@ -2,26 +2,28 @@ import { useRef, useState } from "react";
 import {
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   useWindowDimensions,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeIn, ReduceMotion } from "react-native-reanimated";
-import { useGarage } from "./useGarage";
-import { chooseTip, garage, type Tip } from "./model";
-import { VehicleCard } from "./VehicleCard";
-import { PriorityCard, TaskRow } from "./TaskCards";
-import { MomentDrawer } from "./MomentDrawer";
-import { BrandLogo } from "../../ui/BrandLogo";
-import { Icon } from "../../ui/Icon";
-import { colors, fonts } from "../../ui/theme";
+import { useGarage } from "../hooks/useGarage";
+import { chooseTip, garage, type Tip } from "../domain/model";
+import { VehicleCard } from "../components/vehicle/VehicleCard";
+import { PriorityCard } from "../components/tasks/PriorityCard";
+import { TaskRow } from "../components/tasks/TaskRow";
+import { MomentDrawer } from "../components/moment/MomentDrawer";
+import { BrandLogo } from "../../../ui/components/BrandLogo";
+import { Icon } from "../../../ui/components/Icon";
+import { colors } from "../../../ui/theme";
+import { getLayoutStyles, styles } from "./GarageScreen.styles";
 
 export default function GarageScreen() {
   const insets = useSafeAreaInsets();
   const { height, fontScale } = useWindowDimensions();
   const dockMoment = height >= 760 && fontScale <= 1.3;
+  const layoutStyles = getLayoutStyles(insets, dockMoment);
   const {
     vehicle,
     vehicles,
@@ -68,22 +70,10 @@ export default function GarageScreen() {
   );
 
   return (
-    <View
-      style={[
-        styles.screen,
-        {
-          paddingTop: insets.top,
-          paddingLeft: insets.left,
-          paddingRight: insets.right,
-        },
-      ]}
-    >
+    <View style={[styles.screen, layoutStyles.screen]}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[
-          styles.scroll,
-          { paddingBottom: dockMoment ? 20 : insets.bottom + 20 },
-        ]}
+        contentContainerStyle={[styles.scroll, layoutStyles.scroll]}
       >
         <View style={styles.brandRow}>
           <BrandLogo />
@@ -151,9 +141,7 @@ export default function GarageScreen() {
         {!dockMoment && <View style={styles.inlineMoment}>{momentButton}</View>}
       </ScrollView>
       {dockMoment && (
-        <View style={[styles.bottom, { paddingBottom: insets.bottom + 8 }]}>
-          {momentButton}
-        </View>
+        <View style={[styles.bottom, layoutStyles.bottom]}>{momentButton}</View>
       )}
       {drawerVisible && (
         <MomentDrawer vehicle={vehicle} tip={tip} onDismiss={dismissMoment} />
@@ -161,81 +149,3 @@ export default function GarageScreen() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
-  scroll: {
-    paddingHorizontal: 20,
-    maxWidth: 560,
-    width: "100%",
-    alignSelf: "center",
-  },
-  brandRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    alignItems: "center",
-    columnGap: 16,
-    rowGap: 8,
-    padding: 12,
-    marginTop: 8,
-    backgroundColor: colors.graphite,
-    borderRadius: 16,
-  },
-  garageLabel: {
-    fontFamily: fonts.semibold,
-    fontSize: 13,
-    color: colors.surface,
-    flexShrink: 1,
-  },
-  intro: { paddingVertical: 14, gap: 4 },
-  statusEyebrow: {
-    fontFamily: fonts.medium,
-    fontSize: 13,
-    color: colors.muted,
-  },
-  heading: {
-    fontFamily: fonts.extra,
-    fontSize: 24,
-    color: colors.ink,
-    letterSpacing: -0.7,
-    fontVariant: ["tabular-nums"],
-  },
-  section: { marginTop: 24 },
-  listTitle: {
-    color: colors.ink,
-    fontFamily: fonts.bold,
-    fontSize: 17,
-    fontVariant: ["tabular-nums"],
-  },
-  inlineMoment: { marginTop: 24 },
-  bottom: {
-    paddingTop: 8,
-    paddingHorizontal: 20,
-    borderTopWidth: 1,
-    borderTopColor: colors.line,
-    backgroundColor: colors.background,
-    width: "100%",
-    maxWidth: 560,
-    alignSelf: "center",
-  },
-  momentButton: {
-    minHeight: 52,
-    borderWidth: 1,
-    borderColor: colors.control,
-    borderRadius: 16,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    backgroundColor: colors.surface,
-  },
-  momentTitle: {
-    flex: 1,
-    fontFamily: fonts.bold,
-    fontSize: 15,
-    color: colors.ink,
-  },
-  pressed: { opacity: 0.7 },
-});

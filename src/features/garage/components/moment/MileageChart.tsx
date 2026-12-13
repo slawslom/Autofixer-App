@@ -1,4 +1,5 @@
-import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { getMonthStyle, styles } from "./MileageChart.styles";
+import { Text, useWindowDimensions, View } from "react-native";
 import Svg, { Line, Rect } from "react-native-svg";
 import Animated, {
   Extrapolation,
@@ -6,9 +7,9 @@ import Animated, {
   useAnimatedProps,
   type SharedValue,
 } from "react-native-reanimated";
-import type { MileageEntry } from "./model";
-import { formatNumber } from "./model";
-import { colors, fonts } from "../../ui/theme";
+import type { MileageEntry } from "../../domain/model";
+import { formatNumber } from "../../domain/model";
+import { colors } from "../../../../ui/theme";
 
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
 
@@ -70,7 +71,7 @@ export function MileageChart({
             style={
               largeText
                 ? styles.detail
-                : [styles.month, { width: `${100 / history.length}%` }]
+                : [styles.month, getMonthStyle(history.length)]
             }
           >
             {largeText
@@ -121,67 +122,3 @@ function MileageBar({
     />
   );
 }
-const styles = StyleSheet.create({
-  container: {
-    padding: 16,
-    backgroundColor: colors.surface,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: colors.line,
-  },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    flexWrap: "wrap",
-    gap: 8,
-  },
-  label: {
-    fontFamily: fonts.bold,
-    fontSize: 14,
-    color: colors.muted,
-  },
-  period: {
-    fontFamily: fonts.medium,
-    fontSize: 12,
-    color: colors.muted,
-    fontVariant: ["tabular-nums"],
-  },
-  total: {
-    fontFamily: fonts.extra,
-    fontSize: 27,
-    letterSpacing: -1,
-    color: colors.ink,
-    marginTop: 5,
-    fontVariant: ["tabular-nums"],
-  },
-  unit: {
-    fontFamily: fonts.medium,
-    fontSize: 14,
-    letterSpacing: 0,
-    color: colors.muted,
-  },
-  months: { flexDirection: "row" },
-  values: { flexDirection: "row", marginTop: 16, marginBottom: 4 },
-  value: {
-    flex: 1,
-    textAlign: "center",
-    fontFamily: fonts.semibold,
-    fontSize: 12,
-    color: colors.ink,
-    fontVariant: ["tabular-nums"],
-  },
-  details: { marginTop: 12, gap: 8 },
-  detail: {
-    fontFamily: fonts.medium,
-    fontSize: 14,
-    color: colors.ink,
-    fontVariant: ["tabular-nums"],
-  },
-  month: {
-    textAlign: "center",
-    fontFamily: fonts.medium,
-    fontSize: 12,
-    color: colors.muted,
-  },
-});

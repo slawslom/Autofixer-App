@@ -39,17 +39,36 @@ Haptyka korzysta z expo-haptics. Fizyczne odczucie wymaga prawdziwego urządzeni
 
 ## Dane i zakres
 
-Wszystkie dane demonstracyjne są w `src/data/garage.json`. Data odniesienia jest stała, żeby demo zachowywało te same terminy niezależnie od dnia prezentacji. PNG są w `assets/`, fonty są bundlowane z zainstalowanego pakietu — aplikacja nie pobiera treści ani obrazów z sieci.
+Wszystkie dane demonstracyjne są w `src/features/garage/data/garage.json`. Data odniesienia jest stała, żeby demo zachowywało te same terminy niezależnie od dnia prezentacji. PNG są w `assets/`, fonty są bundlowane z zainstalowanego pakietu — aplikacja nie pobiera treści ani obrazów z sieci.
 
 Oznaczenia wykonania są przechowywane tylko w pamięci. Ponowne uruchomienie aplikacji przywraca stan początkowy. Brak backendu, kont, zapisu, edytora aut i koszyka.
 
 ## Struktura
 
-- `src/app`: routing i główny layout Expo Router.
-- `src/features/garage`: logika priorytetów, stan garażu i niewielkie komponenty ekranu.
-- `src/ui`: kolory, typografia, ikony, przyciski i haptyka.
-- `docs/spec.md`: uzgodniony zakres i decyzje.
-- `GLOSSARY.md`: pojęcia produktu.
+```text
+src/
+  app/                      # Punkty wejścia tras Expo Router
+  navigation/               # Główny layout, fonty i providery
+  features/garage/
+    screens/                # Ekran składający widoki i stan
+    components/
+      vehicle/              # Karta auta, ilustracja i gest karuzeli
+      tasks/                # Priorytet i wiersz czynności
+      moment/               # Drawer, wykres i ich animacje
+    hooks/                  # Stan garażu w bieżącej sesji
+    domain/                 # Typy, terminy, priorytety i wybór porady
+    data/                   # Dane demonstracyjne i mapowanie ilustracji
+  ui/
+    components/             # Wspólne przyciski, ikony i logo
+    theme.ts                # Kolory, typografia i ustawienia sprężyny
+    feedback.ts             # Haptyka
+```
+
+Widok `Nazwa.tsx` ma sąsiadujący plik `Nazwa.styles.ts` z nazwanymi stylami `StyleSheet`. Warianty wyglądu i funkcje wyliczające style zależne od SafeArea lub wymiarów również są w pliku stylów. TSX wybiera gotowy styl; animacje i gesty sterowane na wątku UI są w lokalnych hookach `use*.ts`. Geometria SVG pozostaje przy wykresie.
+
+Nie używamy dodatkowego pakietu do stylowania. Wbudowany `StyleSheet` zapewnia typowanie, a osobne pliki pozwalają oddzielić wygląd od widoku. ESLint pilnuje braku obiektów stylów inline i wywołań `StyleSheet.create` w TSX. Nowe elementy garażu trafiają do jego katalogu; `src/ui/components` jest przeznaczony dla elementów wspólnych, bez zależności od garażu. Pliki pomocnicze pozostają poza `src/app`, żeby Router nie traktował ich jako tras.
+
+`docs/spec.md` opisuje uzgodniony zakres i decyzje, a `GLOSSARY.md` — pojęcia produktu.
 
 ## Weryfikacja
 

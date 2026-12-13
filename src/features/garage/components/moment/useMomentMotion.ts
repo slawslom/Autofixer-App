@@ -13,8 +13,8 @@ import {
   withTiming,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { feedback } from "../../ui/feedback";
-import { spring } from "../../ui/theme";
+import { feedback } from "../../../../ui/feedback";
+import { spring } from "../../../../ui/theme";
 
 type DrawerPhase = "opening" | "open" | "dragging" | "interrupted" | "closing";
 const DISMISS_DISTANCE = 112;
