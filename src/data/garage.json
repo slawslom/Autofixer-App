@@ -1,0 +1,109 @@
+{
+  "referenceDate": "2026-12-13",
+  "vehicles": [
+    {
+      "id": "astra",
+      "name": "Opel Astra",
+      "edition": "1.4 Turbo · 2019",
+      "nickname": "Na co dzień",
+      "plate": "WA 2847K",
+      "mileage": 124200,
+      "artwork": "blue",
+      "history": [
+        { "month": "Lip", "kilometers": 920 },
+        { "month": "Sie", "kilometers": 1540 },
+        { "month": "Wrz", "kilometers": 1150 },
+        { "month": "Paź", "kilometers": 830 },
+        { "month": "Lis", "kilometers": 1280 },
+        { "month": "Gru", "kilometers": 680 }
+      ],
+      "tasks": [
+        {
+          "id": "oil",
+          "title": "Olej i filtr oleju",
+          "description": "Mały serwis, duży spokój dla silnika.",
+          "part": "Przyda się: olej silnikowy + filtr",
+          "icon": "oil",
+          "dueKm": 125000
+        },
+        {
+          "id": "inspection",
+          "title": "Badanie techniczne",
+          "description": "Zarezerwuj chwilę na stację kontroli.",
+          "part": "Przed wizytą sprawdź oświetlenie.",
+          "icon": "shield",
+          "dueDate": "2027-01-08"
+        },
+        {
+          "id": "cabin",
+          "title": "Filtr kabinowy",
+          "description": "Świeże powietrze na każdej trasie.",
+          "part": "Przyda się: filtr kabinowy",
+          "icon": "air",
+          "dueKm": 129000
+        }
+      ]
+    },
+    {
+      "id": "golf",
+      "name": "Volkswagen Golf",
+      "edition": "1.5 TSI · 2021",
+      "nickname": "Na dalsze trasy",
+      "plate": "WA 6192M",
+      "mileage": 68400,
+      "artwork": "sand",
+      "history": [
+        { "month": "Lip", "kilometers": 1860 },
+        { "month": "Sie", "kilometers": 2240 },
+        { "month": "Wrz", "kilometers": 960 },
+        { "month": "Paź", "kilometers": 1150 },
+        { "month": "Lis", "kilometers": 760 },
+        { "month": "Gru", "kilometers": 540 }
+      ],
+      "tasks": [
+        {
+          "id": "wipers",
+          "title": "Sprawdź wycieraczki",
+          "description": "Dobra widoczność zaczyna się od drobiazgów.",
+          "part": "Przyda się: komplet piór wycieraczek",
+          "icon": "wiper",
+          "dueDate": "2026-12-06"
+        },
+        {
+          "id": "oil",
+          "title": "Olej i filtr oleju",
+          "description": "Zaplanuj kolejny mały serwis.",
+          "part": "Przyda się: olej silnikowy + filtr",
+          "icon": "oil",
+          "dueKm": 75000
+        }
+      ]
+    }
+  ],
+  "tips": [
+    {
+      "id": "wipers",
+      "eyebrow": "DOBRA WIDOCZNOŚĆ",
+      "title": "Mały gest. Czysty widok.",
+      "body": "Smugi na szybie? Przy najbliższym postoju przetrzyj gumy wycieraczek wilgotną ściereczką i sprawdź, czy nie są popękane."
+    },
+    {
+      "id": "lights",
+      "eyebrow": "PRZED DROGĄ",
+      "title": "Dwie minuty na światła.",
+      "body": "Obejdź zaparkowane auto i sprawdź oświetlenie. To prosty nawyk, o którym łatwo zapomnieć w codziennym pośpiechu."
+    },
+    {
+      "id": "cabin",
+      "eyebrow": "KOMFORT W TRASIE",
+      "title": "Daj kabinie odetchnąć.",
+      "body": "Słabszy nawiew lub nieprzyjemny zapach to dobry pretekst, by zajrzeć do filtra kabinowego przy następnym serwisie."
+    },
+    {
+      "id": "kit",
+      "eyebrow": "MAŁE PRZYGOTOWANIA",
+      "title": "W bagażniku też jest plan.",
+      "body": "Przy najbliższym postoju sprawdź, gdzie leżą trójkąt, kamizelka i zestaw do koła. Lepiej znaleźć je teraz niż szukać w pośpiechu."
+    }
+  ]
+}

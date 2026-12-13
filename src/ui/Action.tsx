@@ -1,0 +1,60 @@
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
+import { Icon } from "./Icon";
+import { colors, fonts } from "./theme";
+
+export function Action({
+  label,
+  onPress,
+  secondary = false,
+  icon = "check",
+  style,
+}: {
+  label: string;
+  onPress: () => void;
+  secondary?: boolean;
+  icon?: string;
+  style?: StyleProp<ViewStyle>;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.button,
+        secondary && styles.secondary,
+        pressed && styles.pressed,
+        style,
+      ]}
+    >
+      <Text style={[styles.label, secondary && { color: colors.blue }]}>
+        {label}
+      </Text>
+      <Icon
+        name={icon}
+        size={19}
+        color={secondary ? colors.blue : colors.surface}
+      />
+    </Pressable>
+  );
+}
+const styles = StyleSheet.create({
+  button: {
+    minHeight: 50,
+    borderRadius: 16,
+    backgroundColor: colors.blue,
+    paddingHorizontal: 20,
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 10,
+  },
+  secondary: { backgroundColor: colors.blueLight },
+  label: { fontFamily: fonts.bold, fontSize: 14, color: colors.surface },
+  pressed: { opacity: 0.78, transform: [{ scale: 0.98 }] },
+});
